@@ -30,3 +30,5 @@
 */*/*/*/test-results
 */*/*/*/*/test-results
 */*/*/*/*/*/test-results
+
+config/*.ini

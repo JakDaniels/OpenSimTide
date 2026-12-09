@@ -1,8 +1,31 @@
+/*
+ * Copyright (c) Contributors, https://github.com/JakDaniels/OpenSimTide
+ * See CONTRIBUTORS.TXT for a full list of copyright holders.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *     * Redistributions of source code must retain the above copyright
+ *       notice, this list of conditions and the following disclaimer.
+ *     * Redistributions in binary form must reproduce the above copyright
+ *       notice, this list of conditions and the following disclaimer in the
+ *       documentation and/or other materials provided with the distribution.
+ *     * Neither the name of the OpenSimulator Project nor the
+ *       names of its contributors may be used to endorse or promote products
+ *       derived from this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE DEVELOPERS ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE CONTRIBUTORS BE LIABLE FOR ANY
+ * DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
 using System;
-using System.Net;
 using System.IO;
-using System.Text;
-using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using log4net;
@@ -13,11 +36,24 @@ using OpenSim.Region.Framework.Scenes;
 using OpenMetaverse;
 using Mono.Addins;
 
-[assembly: Addin("OpenSimTide", "0.2")]
+[assembly: Addin("OpenSimTide", OpenSimTide.Module.ModuleVersion.Number)]
 [assembly: AddinDependency("OpenSim.Region.Framework", OpenSim.VersionInfo.VersionNumber)]
+[assembly: AssemblyVersion(OpenSimTide.Module.ModuleVersion.Number)]
+[assembly: AssemblyFileVersion(OpenSimTide.Module.ModuleVersion.Number)]
+[assembly: AssemblyInformationalVersion(OpenSimTide.Module.ModuleVersion.Number)]
 
-namespace TideModule
+namespace OpenSimTide.Module
 {
+    /// <summary>The module's version: the add-in version OpenSim logs at start-up and the DLL's assembly version.</summary>
+    internal static class ModuleVersion
+    {
+        public const string Number = "0.3.0";
+    }
+}
+
+namespace OpenSimTide.Module.TideModule
+{
+    
     [Extension(Path = "/OpenSim/RegionModules", NodeName = "RegionModule", Id = "OpenSimTide")]
     public class OpenSimTide : INonSharedRegionModule
     {
@@ -170,9 +206,9 @@ namespace TideModule
         	if (((m_frame++ % m_frameUpdateRate) != 0) || !m_ready) {
                 return;
             }
-            timeStamp = (ulong) (DateTime.Now.Ticks);
+            timeStamp = (ulong) DateTime.Now.Ticks;
 
-            cyclePos = (double)(timeStamp % (m_cycleTime * TICKS_PER_SECOND)) / (m_cycleTime * TICKS_PER_SECOND);
+            cyclePos = (double) (timeStamp % (m_cycleTime * TICKS_PER_SECOND)) / (m_cycleTime * TICKS_PER_SECOND);
             cycleRadians = cyclePos * Math.PI * 2;
 
             if (cyclePos < 0.5) m_tideDirection = false; else m_tideDirection = true;
@@ -222,8 +258,8 @@ namespace TideModule
 
             if (m_tideInfoBroadcast && m_tideDirection)
             {
-                m_scene.SimChatBroadcast(Utils.StringToBytes(tideLevelMsg), ChatTypeEnum.Region, m_tideInfoChannel, m_shoutPos, "TIDE", UUID.Zero, false);
-                m_scene.SimChatBroadcast(Utils.StringToBytes(m_tideLevel.ToString()), ChatTypeEnum.Region, m_tideLevelChannel, m_shoutPos, "TIDE", UUID.Zero, false);
+                m_scene.SimChatBroadcast(tideLevelMsg, ChatTypeEnum.Region, m_tideInfoChannel, m_shoutPos, "TIDE", UUID.Zero, false);
+                m_scene.SimChatBroadcast(m_tideLevel.ToString(), ChatTypeEnum.Region, m_tideLevelChannel, m_shoutPos, "TIDE", UUID.Zero, false);
             }
             if (m_tideInfoDebug) m_log.InfoFormat("[{0}]: Updating Region: {1}", m_name, m_scene.RegionInfo.RegionName);
 
@@ -233,8 +269,8 @@ namespace TideModule
             
             if (m_tideInfoBroadcast && !m_tideDirection)
             {
-                m_scene.SimChatBroadcast(Utils.StringToBytes(tideLevelMsg), ChatTypeEnum.Region, m_tideInfoChannel, m_shoutPos, "TIDE", UUID.Zero, false);
-                m_scene.SimChatBroadcast(Utils.StringToBytes(m_tideLevel.ToString()), ChatTypeEnum.Region, m_tideLevelChannel, m_shoutPos, "TIDE", UUID.Zero, false);
+                m_scene.SimChatBroadcast(tideLevelMsg, ChatTypeEnum.Region, m_tideInfoChannel, m_shoutPos, "TIDE", UUID.Zero, false);
+                m_scene.SimChatBroadcast(m_tideLevel.ToString(), ChatTypeEnum.Region, m_tideLevelChannel, m_shoutPos, "TIDE", UUID.Zero, false);
             }
         }
         #endregion
